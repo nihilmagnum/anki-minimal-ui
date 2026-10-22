@@ -1,0 +1,131 @@
+#outer {
+  border-top: none;
+}
+
+.stat {
+  display: none;
+}
+
+#middle {
+  height: 76px;
+  vertical-align: middle;
+}
+
+#middle td[align=center],
+.stat2 {
+  padding: 0 4px;
+}
+
+#outer button {
+  min-width: 0;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+  color: var(--fg-subtle);
+  font-weight: normal;
+}
+
+#outer button[data-ease="1"] {
+  --rating: #ef5d5d;
+}
+
+#outer button[data-ease="2"] {
+  --rating: #ef9f38;
+}
+
+#outer button[data-ease="3"] {
+  --rating: #38c27a;
+}
+
+#outer button[data-ease="4"] {
+  --rating: #4f9cf7;
+}
+
+#outer button[data-ease] {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 96px;
+  padding: 9px 20px;
+  border: 1px solid color-mix(in srgb, var(--rating) 32%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rating) 14%, transparent);
+  color: color-mix(in srgb, var(--rating) 72%, var(--fg));
+  font-size: 15px;
+  font-weight: 500;
+}
+
+#outer button[data-ease]:hover {
+  border: 1px solid color-mix(in srgb, var(--rating) 50%, transparent);
+  background: color-mix(in srgb, var(--rating) 24%, transparent);
+}
+
+#outer #defease {
+  border-color: color-mix(in srgb, var(--rating) 80%, transparent);
+}
+
+.nobold,
+.stattxt {
+  position: static;
+  transform: none;
+}
+
+.nobold {
+  color: color-mix(in srgb, var(--rating, var(--fg-subtle)) 40%, var(--fg-subtle));
+  font-size: 12px;
+  font-weight: normal;
+}
+
+/* До показа ответа от кнопки остаётся только остаток карточек: подпись и плюсы между
+   счётчиками скрыты нулевым размером шрифта */
+#outer #ansbut,
+.stattxt {
+  font-size: 0;
+}
+
+.stattxt span {
+  display: inline-block;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: var(--mui-radius-control);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stattxt span + span {
+  margin-left: 8px;
+}
+
+.stattxt u {
+  text-decoration: none;
+}
+
+#back-to-decks {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-50%);
+  padding-left: 10px;
+  color: var(--fg-subtle);
+}
+
+#back-to-decks:hover {
+  color: var(--fg);
+}
+
+#back-to-decks svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

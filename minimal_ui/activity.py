@@ -1,0 +1,73 @@
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+from anki.consts import (
+    QUEUE_TYPE_DAY_LEARN_RELEARN,
+    QUEUE_TYPE_REV,
+    REVLOG_CRAM,
+    REVLOG_LRN,
+    REVLOG_RELRN,
+    REVLOG_REV,
+)
+from aqt.main import AnkiQt
+
+
+@dataclass(frozen=True, kw_only=True)
+class Activity:
+    """Повторения по дням и прогноз повторений на будущие дни."""
+
+    today: date
+    reviews_by_day: Mapping[date, int]
+    forecast_by_day: Mapping[date, int]
+
+    def streak(self) -> int:
+        """Дней подряд с повторениями; пока сегодня не занимались, серия считается со вчера."""
+        day = self.today if self.reviews_by_day.get(self.today) else self.today - timedelta(days=1)
+        streak = 0
+        while self.reviews_by_day.get(day):
+            streak += 1
+            day -= timedelta(days=1)
+        return streak
+
+
+class ActivityRepository:
+    """Активность повторений в открытой коллекции."""
+
+    def __init__(self, mw: AnkiQt) -> None:
+        self._mw = mw
+
+    def today(self) -> date:
+        return date.fromtimestamp(self._mw.col.sched.day_cutoff) - timedelta(days=1)
+
+    def current(self) -> Activity:
+        today = self.today()
+        return Activity(
+            today=today,
+            reviews_by_day=self._reviews_by_day(),
+            forecast_by_day=self._forecast_by_day(today),
+        )
+
+    def _reviews_by_day(self) -> Mapping[date, int]:
+        col = self._mw.col
+        rollover_seconds = col.get_preferences().scheduling.rollover * 3600
+        rows = col.db.all(
+            "select strftime('%Y-%m-%d', id / 1000 - ?, 'unixepoch', 'localtime') as day, count() "
+            "from revlog where type in (?, ?, ?, ?) group by day",
+            rollover_seconds,
+            REVLOG_LRN,
+            REVLOG_REV,
+            REVLOG_RELRN,
+            REVLOG_CRAM,
+        )
+        return {date.fromisoformat(day): count for day, count in rows}
+
+    def _forecast_by_day(self, today: date) -> Mapping[date, int]:
+        col = self._mw.col
+        rows = col.db.all(
+            "select due, count() from cards where queue in (?, ?) and due > ? group by due",
+            QUEUE_TYPE_REV,
+            QUEUE_TYPE_DAY_LEARN_RELEARN,
+            col.sched.today,
+        )
+        return {today + timedelta(days=due - col.sched.today): count for due, count in rows}

@@ -1,0 +1,56 @@
+:root {
+  --mui-accent: #8b7cf6;
+  --mui-accent-text: #5b48d6;
+  --mui-surface: color-mix(in srgb, var(--fg) 3%, transparent);
+  --mui-line: color-mix(in srgb, var(--fg) 9%, transparent);
+  --mui-cell: color-mix(in srgb, var(--fg) 6%, transparent);
+  --mui-control: color-mix(in srgb, var(--fg) 6%, transparent);
+  --mui-control-hover: color-mix(in srgb, var(--fg) 12%, transparent);
+  --mui-radius-control: 10px;
+  --mui-radius-surface: 18px;
+}
+
+:root.night-mode {
+  --mui-accent-text: #b4a9ff;
+}
+
+.mui-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mui-surface {
+  box-sizing: border-box;
+  border: 1px solid var(--mui-line);
+  border-radius: var(--mui-radius-surface);
+  background: var(--mui-surface);
+}
+
+button.mui-button {
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--mui-line);
+  border-radius: var(--mui-radius-control);
+  box-shadow: none;
+  background: var(--mui-control);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button.mui-button:hover,
+button.mui-button:active {
+  border: 1px solid var(--mui-line);
+  box-shadow: none;
+  background: var(--mui-control-hover);
+}
+
+button.mui-button:focus-visible {
+  outline: 2px solid var(--mui-accent) !important;
+  outline-offset: 2px;
+}

@@ -1,0 +1,109 @@
+body {
+  margin: 32px 40px;
+}
+
+center {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  text-align: start;
+}
+
+center > br,
+th,
+#studiedToday {
+  display: none;
+}
+
+/* Таблица колод становится карточкой: flex-раскладка пускает заголовок внутрь её рамки,
+   а строки остаются таблицей внутри tbody */
+table,
+.fancy table,
+.fancy table:hover {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: 360px;
+  max-width: 560px;
+  padding: 22px 12px 12px;
+  border: 1px solid var(--mui-line);
+  border-radius: var(--mui-radius-surface);
+  box-shadow: none;
+  background: var(--mui-surface);
+}
+
+table > tbody {
+  display: table;
+  width: 100%;
+}
+
+.decks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 12px 14px;
+}
+
+.decks-actions {
+  display: flex;
+  gap: 8px;
+}
+
+tr.top-level-drag-row td {
+  height: 2px;
+  padding: 0;
+  font-size: 0;
+}
+
+tr.deck td,
+.fancy tr.deck td {
+  border: none;
+  padding: 7px 10px;
+}
+
+td.decktd {
+  white-space: normal;
+}
+
+tr.deck td[align=end],
+.fancy tr.deck td[align=end] {
+  padding: 7px 5px;
+  min-width: 2em;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.current td {
+  background: none;
+}
+
+tr:hover:not(.top-level-drag-row) td {
+  background: var(--mui-control);
+}
+
+a.deck {
+  font-size: 1.05em;
+}
+
+a.deck:hover {
+  text-decoration: none;
+}
+
+tr.deck:not(:has(.new-count, .learn-count, .review-count)) a.deck {
+  color: var(--fg-subtle);
+}
+
+.collapse {
+  color: var(--fg-faint);
+}
+
+.current td .gears {
+  visibility: hidden;
+}
+
+.gears {
+  opacity: 0.35;
+}
