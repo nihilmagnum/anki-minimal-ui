@@ -50,7 +50,45 @@ button.mui-button:active {
   background: var(--mui-control-hover);
 }
 
-button.mui-button:focus-visible {
+button:focus-visible {
   outline: 2px solid var(--mui-accent) !important;
   outline-offset: 2px;
+}
+
+.mui-icon {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+
+.mui-chevron-left {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3.5 5.5 8l4.5 4.5'/%3E%3C/svg%3E");
+}
+
+.mui-chevron-right {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E");
+}
+
+#back-to-decks {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-50%);
+  padding-left: 10px;
+  color: var(--fg-subtle);
+}
+
+#back-to-decks:hover {
+  color: var(--fg);
+}
+
+#back-to-decks .mui-icon {
+  width: 14px;
+  height: 14px;
 }

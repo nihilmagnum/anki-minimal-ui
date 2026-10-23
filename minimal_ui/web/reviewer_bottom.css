@@ -103,29 +103,3 @@
 .stattxt u {
   text-decoration: none;
 }
-
-#back-to-decks {
-  position: absolute;
-  top: 50%;
-  left: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transform: translateY(-50%);
-  padding-left: 10px;
-  color: var(--fg-subtle);
-}
-
-#back-to-decks:hover {
-  color: var(--fg);
-}
-
-#back-to-decks svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
