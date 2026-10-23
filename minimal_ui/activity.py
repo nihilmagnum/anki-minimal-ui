@@ -64,10 +64,12 @@ class ActivityRepository:
 
     def _forecast_by_day(self, today: date) -> Mapping[date, int]:
         col = self._mw.col
+        # у карточки в фильтрованной колоде due хранит её место в колоде, а дату повторения odue
         rows = col.db.all(
-            "select due, count() from cards where queue in (?, ?) and due > ? group by due",
+            "select (case when odid then odue else due end) as due_day, count() from cards "
+            "where queue in (?, ?) group by due_day having due_day > ?",
             QUEUE_TYPE_REV,
             QUEUE_TYPE_DAY_LEARN_RELEARN,
             col.sched.today,
         )
-        return {today + timedelta(days=due - col.sched.today): count for due, count in rows}
+        return {today + timedelta(days=due_day - col.sched.today): count for due_day, count in rows}
