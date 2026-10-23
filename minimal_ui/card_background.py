@@ -10,11 +10,11 @@ from aqt.reviewer import Reviewer
 class CardBackground:
     """Красит нижнюю строку повторения в фон показанной карточки."""
 
-    _MESSAGE_PREFIX = "minimal_ui:card_background:"
+    _CARD_BACKGROUND_COMMAND = "minimal_ui:card_background:"
     # Перед каждой карточкой Anki очищает onShownHook, поэтому подписка живёт в HTML самой карточки
     _REPORT_SCRIPT = (
         "<script>onShownHook.push(() => pycmd("
-        f"'{_MESSAGE_PREFIX}' + getComputedStyle(document.body).backgroundColor));</script>"
+        f"'{_CARD_BACKGROUND_COMMAND}' + getComputedStyle(document.body).backgroundColor));</script>"
     )
 
     def __init__(self, mw: AnkiQt) -> None:
@@ -32,8 +32,8 @@ class CardBackground:
     def _on_js_message(
         self, handled: tuple[bool, Any], message: str, context: object | None
     ) -> tuple[bool, Any]:
-        if not isinstance(context, Reviewer) or not message.startswith(self._MESSAGE_PREFIX):
+        if not isinstance(context, Reviewer) or not message.startswith(self._CARD_BACKGROUND_COMMAND):
             return handled
-        color = message.removeprefix(self._MESSAGE_PREFIX)
+        color = message.removeprefix(self._CARD_BACKGROUND_COMMAND)
         self._mw.bottomWeb.eval(f"document.body.style.background = {json.dumps(color)};")
         return True, None
