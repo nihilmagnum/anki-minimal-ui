@@ -40,16 +40,6 @@ button.hm-step {
   padding: 0;
 }
 
-.hm-period svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .hm-period-label {
   display: inline-flex;
   align-items: center;
@@ -111,10 +101,6 @@ button.hm-step {
   color: var(--fg);
 }
 
-#activity-heatmap .hm-modes button:focus-visible {
-  outline: 2px solid var(--mui-accent) !important;
-  outline-offset: 2px;
-}
 
 #activity-heatmap .hm-modes button.active {
   background: var(--mui-control-hover);

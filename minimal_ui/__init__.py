@@ -11,7 +11,7 @@ WebAssets(mw, addon_module=__name__).install()
 StudyFlow(mw).install()
 CardBackground(mw).install()
 DeckListHeader().install()
-Heatmap(mw, ActivityRepository(mw)).install()
+Heatmap(mw, activity_repository=ActivityRepository(mw)).install()
 
 # show() и hide() верхней панели в Anki переключают только её CSS-классы,
 # поэтому скрытый средствами Qt виджет остаётся скрытым

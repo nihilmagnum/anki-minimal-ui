@@ -1,6 +1,36 @@
 "use strict";
 
+class ActivitySeries {
+  constructor({ kind, countsByDay, levels, emptyText, describe }) {
+    this.kind = kind;
+    this.counts = new Map(Object.entries(countsByDay));
+    this.levels = levels;
+    this.emptyText = emptyText;
+    this.describe = describe;
+    const nonEmpty = [...this.counts.values()].filter((count) => count > 0);
+    this.average = nonEmpty.length ? nonEmpty.reduce((sum, count) => sum + count, 0) / nonEmpty.length : 1;
+  }
+
+  countOn(day) {
+    return this.counts.get(ActivityHeatmap.dayKey(day)) ?? 0;
+  }
+
+  levelOf(count) {
+    if (!count) {
+      return 0;
+    }
+    return Math.min(this.levels, Math.max(1, Math.ceil(((count / this.average) * this.levels) / 2)));
+  }
+
+  summaryOn(day) {
+    const count = this.countOn(day);
+    return count ? this.describe(count) : this.emptyText;
+  }
+}
+
 class ActivityHeatmap {
+  // Месяцы и дни недели заданы вручную: Intl.DateTimeFormat для ru даёт «янв.», «пн» и «2026 г.»,
+  // а интерфейс показывает «янв», «Пн» и «2026». Английский описан так же, чтобы языки не расходились.
   static TEXT = {
     ru: {
       title: "Активность",
@@ -16,19 +46,17 @@ class ActivityHeatmap {
         "июля", "августа", "сентября", "октября", "ноября", "декабря",
       ],
       monthsShort: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+      monthsShortGenitive: ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
       weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
       streak: { one: "день подряд", few: "дня подряд", many: "дней подряд" },
-      reviews: { one: "повторение", few: "повторения", many: "повторений" },
       noReviews: "нет повторений",
       nothingPlanned: "ничего не запланировано",
       showCards: "Показать карточки",
-      legendReviews: "Повторения",
-      legendForecast: "Прогноз",
       planned(reviews) {
         return `запланировано ${reviews}`;
       },
       shortDate(day) {
-        return `${day.getDate()} ${this.monthsShort[day.getMonth()]}`;
+        return `${day.getDate()} ${this.monthsShortGenitive[day.getMonth()]}`;
       },
       mediumDate(day) {
         return `${this.shortDate(day)} ${day.getFullYear()}`;
@@ -37,13 +65,10 @@ class ActivityHeatmap {
         const weekday = this.weekdays[ActivityHeatmap.weekday(day)];
         return `${weekday}, ${day.getDate()} ${this.monthsGenitive[day.getMonth()]} ${day.getFullYear()}`;
       },
-      monthTitle(day) {
-        return `${this.months[day.getMonth()]} ${day.getFullYear()}`;
-      },
       weekRange(start, end, showYear) {
         const year = showYear ? ` ${end.getFullYear()}` : "";
         if (start.getMonth() === end.getMonth()) {
-          return `${start.getDate()}–${end.getDate()} ${this.monthsShort[end.getMonth()]}${year}`;
+          return `${start.getDate()}–${end.getDate()} ${this.monthsShortGenitive[end.getMonth()]}${year}`;
         }
         return `${this.shortDate(start)} – ${this.shortDate(end)}${year}`;
       },
@@ -60,12 +85,9 @@ class ActivityHeatmap {
       monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       streak: { one: "day in a row", other: "days in a row" },
-      reviews: { one: "review", other: "reviews" },
       noReviews: "No reviews",
       nothingPlanned: "Nothing planned",
       showCards: "Show cards",
-      legendReviews: "Reviews",
-      legendForecast: "Forecast",
       planned(reviews) {
         return `${reviews} planned`;
       },
@@ -79,9 +101,6 @@ class ActivityHeatmap {
         const weekday = this.weekdays[ActivityHeatmap.weekday(day)];
         return `${weekday}, ${this.months[day.getMonth()]} ${day.getDate()}, ${day.getFullYear()}`;
       },
-      monthTitle(day) {
-        return `${this.months[day.getMonth()]} ${day.getFullYear()}`;
-      },
       weekRange(start, end, showYear) {
         const year = showYear ? `, ${end.getFullYear()}` : "";
         if (start.getMonth() === end.getMonth()) {
@@ -91,26 +110,50 @@ class ActivityHeatmap {
       },
     },
   };
-  static MODES = ["year", "month", "week"];
-  static REVIEW_LEVELS = 4;
-  static FORECAST_LEVELS = 3;
+  static MODES = {
+    year: {
+      view: (heatmap) => heatmap.yearView(),
+      shift: (anchor, step) => new Date(anchor.getFullYear() + step, anchor.getMonth(), 1),
+      period: (heatmap, anchor) => String(anchor.getFullYear()),
+    },
+    month: {
+      view: (heatmap) => heatmap.monthView(),
+      shift: (anchor, step) => new Date(anchor.getFullYear(), anchor.getMonth() + step, 1),
+      period: (heatmap, anchor) => `${heatmap.text.months[anchor.getMonth()]} ${anchor.getFullYear()}`,
+    },
+    week: {
+      view: (heatmap) => heatmap.weekView(),
+      shift: (anchor, step) => ActivityHeatmap.addDays(anchor, 7 * step),
+      period: (heatmap, anchor) => heatmap.weekPeriod(anchor),
+    },
+  };
   static MODE_STORAGE_KEY = "minimal-ui:heatmap-mode";
-  static CHEVRON_LEFT =
-    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>';
-  static CHEVRON_RIGHT =
-    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>';
 
   constructor(root, activity) {
-    const language = activity.language.split("_")[0];
+    const requestedLanguage = activity.language.split("_")[0];
+    const language = Object.hasOwn(ActivityHeatmap.TEXT, requestedLanguage) ? requestedLanguage : "en";
     this.root = root;
-    this.text = ActivityHeatmap.TEXT[language] ?? ActivityHeatmap.TEXT.en;
-    this.pluralRules = new Intl.PluralRules(language in ActivityHeatmap.TEXT ? language : "en");
+    this.text = ActivityHeatmap.TEXT[language];
+    this.pluralRules = new Intl.PluralRules(language);
+    this.browseCommand = activity.browseCommand;
+    this.legendLabels = activity.legend;
     this.today = ActivityHeatmap.parseDay(activity.today);
     this.streak = activity.streak;
-    this.reviews = new Map(Object.entries(activity.reviews));
-    this.forecast = new Map(Object.entries(activity.forecast));
-    this.reviewAverage = ActivityHeatmap.average(this.reviews);
-    this.forecastAverage = ActivityHeatmap.average(this.forecast);
+    const reviewPhrase = (count) => activity.reviewPhrases[count];
+    this.history = new ActivitySeries({
+      kind: "review",
+      countsByDay: activity.reviews,
+      levels: 4,
+      emptyText: this.text.noReviews,
+      describe: reviewPhrase,
+    });
+    this.forecast = new ActivitySeries({
+      kind: "forecast",
+      countsByDay: activity.forecast,
+      levels: 3,
+      emptyText: this.text.nothingPlanned,
+      describe: (count) => this.text.planned(reviewPhrase(count)),
+    });
     this.mode = ActivityHeatmap.savedMode();
     this.anchor = this.today;
     this.selected = this.today;
@@ -118,12 +161,7 @@ class ActivityHeatmap {
   }
 
   render() {
-    const views = {
-      year: () => this.yearView(),
-      month: () => this.monthView(),
-      week: () => this.weekView(),
-    };
-    this.root.innerHTML = this.header() + views[this.mode]() + this.footer();
+    this.root.innerHTML = this.header() + ActivityHeatmap.MODES[this.mode].view(this) + this.footer();
   }
 
   onClick(event) {
@@ -138,11 +176,11 @@ class ActivityHeatmap {
       return;
     }
     if (button.dataset.browse) {
-      pycmd(`minimal_ui:browse_day:${button.dataset.browse}`);
+      pycmd(this.browseCommand + button.dataset.browse);
       return;
     }
     if (button.dataset.step) {
-      this.anchor = this.shiftedAnchor(Number(button.dataset.step));
+      this.anchor = ActivityHeatmap.MODES[this.mode].shift(this.anchor, Number(button.dataset.step));
     } else if (button.dataset.mode) {
       this.mode = button.dataset.mode;
       ActivityHeatmap.saveMode(this.mode);
@@ -150,44 +188,33 @@ class ActivityHeatmap {
     this.render();
   }
 
-  shiftedAnchor(direction) {
-    const anchor = this.anchor;
-    if (this.mode === "year") {
-      return new Date(anchor.getFullYear() + direction, anchor.getMonth(), 1);
-    }
-    if (this.mode === "month") {
-      return new Date(anchor.getFullYear(), anchor.getMonth() + direction, 1);
-    }
-    return ActivityHeatmap.addDays(anchor, 7 * direction);
+  seriesOn(day) {
+    return day > this.today ? this.forecast : this.history;
   }
 
   header() {
     const text = this.text;
-    const modes = ActivityHeatmap.MODES.map((mode) => {
-      const active = mode === this.mode;
-      return `<button type="button" data-mode="${mode}" class="${active ? "active" : ""}" aria-pressed="${active}">${text.modes[mode]}</button>`;
-    }).join("");
+    const modes = Object.keys(ActivityHeatmap.MODES)
+      .map((mode) => {
+        const active = mode === this.mode;
+        return `<button type="button" data-mode="${mode}" class="${active ? "active" : ""}" aria-pressed="${active}">${text.modes[mode]}</button>`;
+      })
+      .join("");
+    const period = ActivityHeatmap.MODES[this.mode].period(this, this.anchor);
     return `
       <header class="hm-header">
         <h2 class="mui-title hm-title">${text.title}</h2>
         <div class="hm-period">
-          <button type="button" class="mui-button hm-step" data-step="-1" aria-label="${text.previous}">${ActivityHeatmap.CHEVRON_LEFT}</button>
-          <span class="hm-period-label">${this.periodLabel()}</span>
-          <button type="button" class="mui-button hm-step" data-step="1" aria-label="${text.next}">${ActivityHeatmap.CHEVRON_RIGHT}</button>
+          <button type="button" class="mui-button hm-step" data-step="-1" aria-label="${text.previous}"><span class="mui-icon mui-chevron-left"></span></button>
+          <span class="hm-period-label">${period}</span>
+          <button type="button" class="mui-button hm-step" data-step="1" aria-label="${text.next}"><span class="mui-icon mui-chevron-right"></span></button>
         </div>
         <span class="hm-streak${this.streak ? "" : " empty"}">${this.quantity(this.streak, text.streak)}</span>
         <div class="hm-modes" role="group">${modes}</div>
       </header>`;
   }
 
-  periodLabel() {
-    const anchor = this.anchor;
-    if (this.mode === "year") {
-      return String(anchor.getFullYear());
-    }
-    if (this.mode === "month") {
-      return this.text.monthTitle(anchor);
-    }
+  weekPeriod(anchor) {
     const start = ActivityHeatmap.weekStart(anchor);
     const end = ActivityHeatmap.addDays(start, 6);
     return this.text.weekRange(start, end, end.getFullYear() !== this.today.getFullYear());
@@ -237,12 +264,8 @@ class ActivityHeatmap {
   }
 
   cell(day, { placement = "", detailed = false, outside = false } = {}) {
-    const future = day > this.today;
-    const kind = future ? "forecast" : "review";
-    const count = this.countOn(day);
-    const level = future
-      ? ActivityHeatmap.level(count, this.forecastAverage, ActivityHeatmap.FORECAST_LEVELS)
-      : ActivityHeatmap.level(count, this.reviewAverage, ActivityHeatmap.REVIEW_LEVELS);
+    const series = this.seriesOn(day);
+    const count = series.countOn(day);
     const classes = ["hm-cell"];
     if (outside) {
       classes.push("outside");
@@ -257,23 +280,8 @@ class ActivityHeatmap {
     const content = detailed
       ? `<span class="hm-date">${day.getDate()}</span>${count ? `<span class="hm-count">${count}</span>` : ""}`
       : "";
-    const title = outside ? "" : `${this.text.mediumDate(day)}: ${this.summary(day)}`;
-    return `<div class="${classes.join(" ")}" ${selectable} data-kind="${kind}" data-level="${level}" style="${placement}" title="${title}">${content}</div>`;
-  }
-
-  countOn(day) {
-    const counts = day > this.today ? this.forecast : this.reviews;
-    return counts.get(ActivityHeatmap.dayKey(day)) ?? 0;
-  }
-
-  summary(day) {
-    const future = day > this.today;
-    const count = this.countOn(day);
-    if (!count) {
-      return future ? this.text.nothingPlanned : this.text.noReviews;
-    }
-    const reviews = this.quantity(count, this.text.reviews);
-    return future ? this.text.planned(reviews) : reviews;
+    const title = outside ? "" : ActivityHeatmap.escape(`${this.text.mediumDate(day)}: ${series.summaryOn(day)}`);
+    return `<div class="${classes.join(" ")}" ${selectable} data-kind="${series.kind}" data-level="${series.levelOf(count)}" style="${placement}" title="${title}">${content}</div>`;
   }
 
   quantity(count, forms) {
@@ -287,37 +295,35 @@ class ActivityHeatmap {
 
   details() {
     const day = this.selected;
-    const browse = this.countOn(day)
+    const series = this.seriesOn(day);
+    const browse = series.countOn(day)
       ? `<button type="button" class="mui-button" data-browse="${ActivityHeatmap.dayKey(day)}">${this.text.showCards}</button>`
       : "";
     return `
       <div class="hm-details">
         <span class="hm-details-date">${this.text.fullDate(day)}</span>
-        <span class="hm-details-summary">${this.summary(day)}</span>
+        <span class="hm-details-summary">${ActivityHeatmap.escape(series.summaryOn(day))}</span>
         ${browse}
       </div>`;
   }
 
   legend() {
-    const swatches = (kind, levels) =>
-      Array.from({ length: levels }, (_, index) => `<i data-kind="${kind}" data-level="${index + 1}"></i>`).join("");
+    const group = (series, label) => {
+      const swatches = Array.from(
+        { length: series.levels },
+        (_, index) => `<i data-kind="${series.kind}" data-level="${index + 1}"></i>`,
+      ).join("");
+      return `<span>${ActivityHeatmap.escape(label)}</span>${swatches}`;
+    };
     return `
       <div class="hm-legend">
-        <span>${this.text.legendReviews}</span>${swatches("review", ActivityHeatmap.REVIEW_LEVELS)}
-        <span>${this.text.legendForecast}</span>${swatches("forecast", ActivityHeatmap.FORECAST_LEVELS)}
+        ${group(this.history, this.legendLabels.reviews)}
+        ${group(this.forecast, this.legendLabels.forecast)}
       </div>`;
   }
 
-  static level(count, average, levels) {
-    if (!count) {
-      return 0;
-    }
-    return Math.min(levels, Math.max(1, Math.ceil(((count / average) * levels) / 2)));
-  }
-
-  static average(countsByDay) {
-    const counts = [...countsByDay.values()].filter((count) => count > 0);
-    return counts.length ? counts.reduce((sum, count) => sum + count, 0) / counts.length : 1;
+  static escape(text) {
+    return text.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
   }
 
   static parseDay(key) {
@@ -350,7 +356,7 @@ class ActivityHeatmap {
   static savedMode() {
     try {
       const mode = localStorage.getItem(ActivityHeatmap.MODE_STORAGE_KEY);
-      return ActivityHeatmap.MODES.includes(mode) ? mode : "year";
+      return Object.hasOwn(ActivityHeatmap.MODES, mode) ? mode : "year";
     } catch {
       return "year";
     }

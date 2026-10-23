@@ -22,7 +22,8 @@ class Activity:
     forecast_by_day: Mapping[date, int]
 
     def streak(self) -> int:
-        """Дней подряд с повторениями; пока сегодня не занимались, серия считается со вчера."""
+        """Число дней подряд с повторениями."""
+        # пока сегодня не занимались, серия ещё не прервана и считается со вчера
         day = self.today if self.reviews_by_day.get(self.today) else self.today - timedelta(days=1)
         streak = 0
         while self.reviews_by_day.get(day):
