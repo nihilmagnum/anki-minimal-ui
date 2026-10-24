@@ -1,0 +1,127 @@
+body {
+  background: var(--canvas);
+}
+
+.range-box {
+  padding: 12px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--mui-line);
+  background: var(--canvas);
+  box-shadow: none;
+}
+
+.range-box input[type="text"],
+.range-box input[type="search"] {
+  padding: 6px 12px;
+  border: 1px solid var(--mui-line);
+  border-radius: var(--mui-radius-control);
+  background: var(--mui-control);
+  color: var(--fg);
+}
+
+.range-box input[type="text"]:focus,
+.range-box input[type="search"]:focus {
+  outline: 2px solid var(--mui-accent);
+  outline-offset: 1px;
+}
+
+div:has(> label > input[type="radio"]) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 4px auto;
+  padding: 4px;
+  border: 1px solid var(--mui-line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--fg) 2%, transparent);
+}
+
+.graph > div:has(> label > input[type="radio"]) {
+  align-self: center;
+}
+
+label:has(> input[type="radio"]) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 9px;
+  color: var(--fg-subtle);
+  cursor: pointer;
+}
+
+label:has(> input[type="radio"]):hover {
+  color: var(--fg);
+}
+
+label:has(> input[type="radio"]:checked) {
+  background: var(--mui-control-hover);
+  color: var(--fg);
+}
+
+label:has(> input[type="radio"]:focus-visible) {
+  outline: 2px solid var(--mui-accent);
+  outline-offset: 1px;
+}
+
+label > input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body .graphs-container .container,
+body .graphs-container .container:is(.light, .dark) {
+  border: 1px solid var(--mui-line);
+  border-radius: var(--mui-radius-surface);
+  background: var(--mui-surface);
+  box-shadow: none;
+}
+
+body .graphs-container .container h1 {
+  padding-bottom: 6px;
+  border-bottom: none;
+  color: var(--fg);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.graph .subtitle {
+  color: var(--fg-subtle);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--mui-accent);
+}
+
+label:has(> input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  color: var(--fg-subtle);
+  cursor: pointer;
+}
+
+body .graph button {
+  margin: 0 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--mui-line);
+  border-radius: 8px;
+  box-shadow: none;
+  background: var(--mui-control);
+  color: var(--fg);
+}
+
+body .graph button:hover {
+  border: 1px solid var(--mui-line);
+  background: var(--mui-control-hover);
+}
+
+body .graph button:disabled {
+  opacity: 0.4;
+}
