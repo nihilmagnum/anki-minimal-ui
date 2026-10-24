@@ -68,5 +68,5 @@ center {
 }
 
 #home-sync[data-sync="full"]::after {
-  background: var(--accent-danger);
+  background: var(--mui-red);
 }

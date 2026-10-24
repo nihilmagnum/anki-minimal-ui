@@ -27,19 +27,19 @@
 }
 
 #outer button[data-ease="1"] {
-  --rating: #ef5d5d;
+  --rating: var(--mui-red);
 }
 
 #outer button[data-ease="2"] {
-  --rating: #ef9f38;
+  --rating: var(--mui-amber);
 }
 
 #outer button[data-ease="3"] {
-  --rating: #38c27a;
+  --rating: var(--mui-green);
 }
 
 #outer button[data-ease="4"] {
-  --rating: #4f9cf7;
+  --rating: var(--mui-blue);
 }
 
 #outer button[data-ease] {

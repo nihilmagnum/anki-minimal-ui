@@ -2,6 +2,10 @@
   --mui-accent: #8b7cf6;
   --mui-accent-text: #5b48d6;
   --mui-accent-strong: #6a58e0;
+  --mui-blue: #2f6fe4;
+  --mui-red: #d33a3a;
+  --mui-amber: #c2700b;
+  --mui-green: #1e8f4e;
   --mui-surface: color-mix(in srgb, var(--fg) 3%, transparent);
   --mui-line: color-mix(in srgb, var(--fg) 9%, transparent);
   --mui-cell: color-mix(in srgb, var(--fg) 6%, transparent);
@@ -13,6 +17,24 @@
 
 :root.night-mode {
   --mui-accent-text: #b4a9ff;
+  --mui-blue: #6ea0ff;
+  --mui-red: #f27474;
+  --mui-amber: #f0a540;
+  --mui-green: #4cc985;
+}
+
+/* Счётчики, ссылки, фокус и главные кнопки Anki берут цвета из этих переменных,
+   поэтому они переопределены палитрой темы */
+:root,
+:root.night-mode {
+  --state-new: var(--mui-blue);
+  --state-learn: var(--mui-red);
+  --state-review: var(--mui-green);
+  --fg-link: var(--mui-accent-text);
+  --border-focus: var(--mui-accent);
+  --button-primary-bg: var(--mui-accent-strong);
+  --button-primary-gradient-start: var(--mui-accent-strong);
+  --button-primary-gradient-end: var(--mui-accent-strong);
 }
 
 .mui-title {
