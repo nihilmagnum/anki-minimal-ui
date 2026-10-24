@@ -2,7 +2,7 @@ from aqt import mw
 
 from .activity import ActivityRepository
 from .card_background import CardBackground
-from .deck_list import DeckListHeader, DeckOptionsMenu
+from .deck_list import DeckList, DeckOptionsMenu
 from .heatmap import Heatmap
 from .home_header import HomeHeader
 from .session_progress import SessionProgress
@@ -14,7 +14,7 @@ WebAssets(mw, addon_module=__name__).install()
 StudyFlow(mw).install()
 CardBackground(mw).install()
 VolumeControl(mw, addon_module=__name__).install()
-DeckListHeader().install()
+DeckList().install()
 DeckOptionsMenu(mw).install()
 SessionProgress(mw).install()
 activity_repository = ActivityRepository(mw)

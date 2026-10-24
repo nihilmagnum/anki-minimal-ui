@@ -1,4 +1,5 @@
 import html
+import json
 
 from anki.decks import DeckId
 from aqt import gui_hooks
@@ -11,17 +12,19 @@ from aqt.qt import QMenu, qconnect
 from aqt.utils import tr
 
 
-class DeckListHeader:
-    """Заголовок списка колод с кнопками создания и импорта."""
+class DeckList:
+    """Список колод: заголовок с действиями и подсказки к строкам."""
 
     def install(self) -> None:
-        gui_hooks.deck_browser_will_render_content.append(self._prepend)
+        gui_hooks.deck_browser_will_render_content.append(self._decorate)
 
-    def _prepend(self, deck_browser: DeckBrowser, content: DeckBrowserContent) -> None:
-        content.tree = self._html() + content.tree
+    def _decorate(self, deck_browser: DeckBrowser, content: DeckBrowserContent) -> None:
+        content.tree = self._header_html() + content.tree
+        count_titles = [tr.actions_new(), tr.decks_learn_header(), tr.decks_review_header()]
+        content.stats += f"<script>DeckList.decorate({json.dumps(count_titles)});</script>"
 
     @staticmethod
-    def _html() -> str:
+    def _header_html() -> str:
         # Команды create и import обрабатывает сам экран колод Anki
         return (
             '<caption class="decks-header">'
