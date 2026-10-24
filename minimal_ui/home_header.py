@@ -10,7 +10,7 @@ from aqt.main import AnkiQt
 from aqt.sync import get_sync_status
 from aqt.utils import tr
 
-from .activity import ActivityRepository, TodayStudy
+from .activity import ActivityRepository, DueCounts, TodayStudy
 
 
 class HomeHeader:
@@ -66,11 +66,7 @@ class HomeHeader:
             f'<span class="home-today-title">{html.escape(tr.statistics_today_title())}</span>'
             f"<span>{html.escape(tr.statistics_reviews(reviews=today.reviews))}</span>"
             f"<span>{html.escape(studied)}</span>"
-            '<span class="home-due">'
-            f"{self._due_chip('new-count', tr.actions_new(), today.due.new)}"
-            f"{self._due_chip('learn-count', tr.decks_learn_header(), today.due.learn)}"
-            f"{self._due_chip('review-count', tr.decks_review_header(), today.due.review)}"
-            "</span>"
+            f"{self._due_html(today.due)}"
             "</div>"
             '<nav class="home-actions">'
             f"{self._action_button('add', tr.actions_add(), 'A', primary=True)}"
@@ -79,6 +75,20 @@ class HomeHeader:
             f"{self._action_button('sync', tr.qt_misc_sync(), 'Y')}"
             "</nav>"
             "</header>"
+        )
+
+    def _due_html(self, due: DueCounts) -> str:
+        if due.nothing_left():
+            return (
+                '<span class="home-done"><span class="mui-icon mui-check"></span>'
+                f"{html.escape(tr.scheduling_congratulations_finished())}</span>"
+            )
+        return (
+            '<span class="home-due">'
+            f"{self._due_chip('new-count', tr.actions_new(), due.new)}"
+            f"{self._due_chip('learn-count', tr.decks_learn_header(), due.learn)}"
+            f"{self._due_chip('review-count', tr.decks_review_header(), due.review)}"
+            "</span>"
         )
 
     @staticmethod

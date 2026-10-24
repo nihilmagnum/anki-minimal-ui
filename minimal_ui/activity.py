@@ -40,6 +40,9 @@ class DueCounts:
     learn: int
     review: int
 
+    def nothing_left(self) -> bool:
+        return not (self.new or self.learn or self.review)
+
 
 @dataclass(frozen=True, kw_only=True)
 class TodayStudy:

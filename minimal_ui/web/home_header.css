@@ -44,6 +44,14 @@ center {
   text-align: center;
 }
 
+.home-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mui-green);
+  font-weight: 600;
+}
+
 .home-actions {
   display: flex;
   flex-wrap: wrap;
