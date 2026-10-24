@@ -1,6 +1,7 @@
 :root {
   --mui-accent: #8b7cf6;
   --mui-accent-text: #5b48d6;
+  --mui-accent-strong: #6a58e0;
   --mui-surface: color-mix(in srgb, var(--fg) 3%, transparent);
   --mui-line: color-mix(in srgb, var(--fg) 9%, transparent);
   --mui-cell: color-mix(in srgb, var(--fg) 6%, transparent);
@@ -48,6 +49,18 @@ button.mui-button:active {
   border: 1px solid var(--mui-line);
   box-shadow: none;
   background: var(--mui-control-hover);
+}
+
+button.mui-button.mui-button-primary {
+  border-color: transparent;
+  background: var(--mui-accent-strong);
+  color: #fff;
+}
+
+button.mui-button.mui-button-primary:hover,
+button.mui-button.mui-button-primary:active {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--mui-accent-strong) 85%, black);
 }
 
 button:focus-visible {

@@ -32,8 +32,28 @@ class Activity:
         return streak
 
 
+@dataclass(frozen=True, kw_only=True)
+class DueCounts:
+    """Карточки, которые осталось пройти сегодня."""
+
+    new: int
+    learn: int
+    review: int
+
+
+@dataclass(frozen=True, kw_only=True)
+class TodayStudy:
+    """Итоги сегодняшнего дня."""
+
+    reviews: int
+    studied: timedelta
+    due: DueCounts
+
+
 class ActivityRepository:
     """Активность повторений в открытой коллекции."""
+
+    _STUDY_REVLOG_TYPES = (REVLOG_LRN, REVLOG_REV, REVLOG_RELRN, REVLOG_CRAM)
 
     def __init__(self, mw: AnkiQt) -> None:
         self._mw = mw
@@ -49,6 +69,21 @@ class ActivityRepository:
             forecast_by_day=self._forecast_by_day(today),
         )
 
+    def today_study(self) -> TodayStudy:
+        col = self._mw.col
+        today_start_ms = (col.sched.day_cutoff - 86400) * 1000
+        reviews, studied_ms = col.db.first(
+            "select count(), coalesce(sum(time), 0) from revlog where id >= ? and type in (?, ?, ?, ?)",
+            today_start_ms,
+            *self._STUDY_REVLOG_TYPES,
+        )
+        all_decks = col.sched.deck_due_tree()
+        return TodayStudy(
+            reviews=reviews,
+            studied=timedelta(milliseconds=studied_ms),
+            due=DueCounts(new=all_decks.new_count, learn=all_decks.learn_count, review=all_decks.review_count),
+        )
+
     def _reviews_by_day(self) -> Mapping[date, int]:
         col = self._mw.col
         rollover_seconds = col.get_preferences().scheduling.rollover * 3600
@@ -56,10 +91,7 @@ class ActivityRepository:
             "select strftime('%Y-%m-%d', id / 1000 - ?, 'unixepoch', 'localtime') as day, count() "
             "from revlog where type in (?, ?, ?, ?) group by day",
             rollover_seconds,
-            REVLOG_LRN,
-            REVLOG_REV,
-            REVLOG_RELRN,
-            REVLOG_CRAM,
+            *self._STUDY_REVLOG_TYPES,
         )
         return {date.fromisoformat(day): count for day, count in rows}
 

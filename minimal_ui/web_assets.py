@@ -12,7 +12,7 @@ class WebAssets:
     """Стили и скрипты аддона для экранов Anki."""
 
     _FILES_BY_SCREEN: Mapping[type, Sequence[str]] = {
-        DeckBrowser: ("theme.css", "deck_browser.css", "heatmap.css", "heatmap.js"),
+        DeckBrowser: ("theme.css", "deck_browser.css", "home_header.css", "heatmap.css", "heatmap.js"),
         DeckBrowserBottomBar: ("deck_browser_bottom.css",),
         OverviewBottomBar: ("theme.css",),
         ReviewerBottomBar: ("theme.css", "reviewer_bottom.css"),
