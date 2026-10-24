@@ -6,11 +6,13 @@ from .deck_list import DeckListHeader
 from .heatmap import Heatmap
 from .home_header import HomeHeader
 from .study_flow import StudyFlow
+from .volume import VolumeControl
 from .web_assets import WebAssets
 
 WebAssets(mw, addon_module=__name__).install()
 StudyFlow(mw).install()
 CardBackground(mw).install()
+VolumeControl(mw, addon_module=__name__).install()
 DeckListHeader().install()
 activity_repository = ActivityRepository(mw)
 Heatmap(mw, activity_repository=activity_repository).install()
