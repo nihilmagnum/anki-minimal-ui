@@ -12,6 +12,7 @@ class WebAssets:
     def __init__(self, mw: AnkiQt, addon_module: str) -> None:
         self._addon_manager = mw.addonManager
         self._addon_package = mw.addonManager.addon_from_module(addon_module)
+        self._theme_files_by_screen: defaultdict[type, list[str]] = defaultdict(list)
         self._files_by_screen: defaultdict[type, list[str]] = defaultdict(list)
         self._stylesheets_by_page: defaultdict[AnkiWebViewKind, list[str]] = defaultdict(list)
 
@@ -19,6 +20,10 @@ class WebAssets:
         self._addon_manager.setWebExports(self._addon_package, r"web/.+\.(css|js)")
         gui_hooks.webview_will_set_content.append(self._attach_to_content)
         gui_hooks.webview_did_inject_style_into_page.append(self._attach_to_loaded_page)
+
+    def attach_theme(self, screen: type, *file_names: str) -> None:
+        """Подключает стили темы раньше стилей фич, чтобы фичи могли переопределять её правила."""
+        self._theme_files_by_screen[screen].extend(file_names)
 
     def attach(self, screen: type, *file_names: str) -> None:
         self._files_by_screen[screen].extend(file_names)
@@ -28,7 +33,8 @@ class WebAssets:
         self._stylesheets_by_page[page].extend(stylesheets)
 
     def _attach_to_content(self, web_content: WebContent, context: object | None) -> None:
-        for file_name in self._files_by_screen.get(type(context), ()):
+        screen = type(context)
+        for file_name in (*self._theme_files_by_screen.get(screen, ()), *self._files_by_screen.get(screen, ())):
             if file_name.endswith(".js"):
                 web_content.js.append(self._url(file_name))
             else:

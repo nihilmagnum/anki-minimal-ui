@@ -27,6 +27,6 @@ class Theme:
 
     def install(self) -> None:
         for screen, file_names in self._FILES_BY_SCREEN.items():
-            self._web_assets.attach(screen, *file_names)
+            self._web_assets.attach_theme(screen, *file_names)
         for page, stylesheets in self._STYLESHEETS_BY_PAGE.items():
             self._web_assets.attach_to_page(page, *stylesheets)
