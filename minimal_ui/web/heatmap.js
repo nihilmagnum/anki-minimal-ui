@@ -159,20 +159,19 @@ class ActivityHeatmap {
     this.labels = activity.labels;
     this.today = ActivityHeatmap.parseDay(activity.today);
     this.streak = activity.streak;
-    const reviewPhrase = (count) => activity.reviewPhrases[count];
     this.history = new ActivitySeries({
       kind: "review",
       countsByDay: activity.reviews,
       levels: 4,
       emptyText: this.phrases.noReviews,
-      describe: reviewPhrase,
+      describe: (count) => activity.reviewPhrases[count],
     });
     this.forecast = new ActivitySeries({
       kind: "forecast",
       countsByDay: activity.forecast,
       levels: 3,
       emptyText: this.phrases.nothingPlanned,
-      describe: reviewPhrase,
+      describe: (count) => activity.duePhrases[count],
     });
     this.mode = ActivityHeatmap.savedMode();
     this.anchor = this.today;

@@ -47,7 +47,6 @@ class Heatmap:
         return f"prop:due={offset}" if offset > 0 else f"prop:rated={offset}"
 
     def _to_json(self, activity: Activity) -> str:
-        counts = {*activity.reviews_by_day.values(), *activity.forecast_by_day.values()}
         return json.dumps(
             {
                 "language": anki.lang.current_lang,
@@ -56,7 +55,12 @@ class Heatmap:
                 "streak": activity.streak(),
                 "reviews": {day.isoformat(): count for day, count in activity.reviews_by_day.items()},
                 "forecast": {day.isoformat(): count for day, count in activity.forecast_by_day.items()},
-                "reviewPhrases": {count: tr.statistics_reviews(reviews=count) for count in counts},
+                "reviewPhrases": {
+                    count: tr.statistics_reviews(reviews=count) for count in set(activity.reviews_by_day.values())
+                },
+                "duePhrases": {
+                    count: tr.statistics_cards_due(cards=count) for count in set(activity.forecast_by_day.values())
+                },
                 "labels": {
                     "title": tr.statistics_calendar_title(),
                     "reviews": tr.statistics_reviews_title(),
