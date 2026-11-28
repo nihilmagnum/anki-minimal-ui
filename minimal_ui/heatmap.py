@@ -57,9 +57,11 @@ class Heatmap:
                 "reviews": {day.isoformat(): count for day, count in activity.reviews_by_day.items()},
                 "forecast": {day.isoformat(): count for day, count in activity.forecast_by_day.items()},
                 "reviewPhrases": {count: tr.statistics_reviews(reviews=count) for count in counts},
-                "legend": {
+                "labels": {
+                    "title": tr.statistics_calendar_title(),
                     "reviews": tr.statistics_reviews_title(),
                     "forecast": tr.statistics_future_due_title(),
+                    "viewInBrowser": tr.search_view_in_browser(),
                 },
             }
         )
