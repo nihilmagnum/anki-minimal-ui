@@ -27,7 +27,7 @@ class VolumeControl:
     def install(self) -> None:
         self._web_assets.attach(ReviewerBottomBar, "volume.css")
         self._volume_command = self._web_commands.register(
-            "volume", screen=ReviewerBottomBar, handler=self._save
+            "volume", screens=(ReviewerBottomBar,), handler=self._save
         )
         gui_hooks.webview_will_set_content.append(self._add_slider)
         # mpv создаётся при открытии профиля и может перезапуститься, поэтому громкость
@@ -45,7 +45,7 @@ class VolumeControl:
             f'<input type="range" min="0" max="100" step="5" value="{volume}" aria-label="{label}" '
             f'style="--fill: {volume}%" '
             "oninput=\"this.style.setProperty('--fill', this.value + '%');\" "
-            f"onchange=\"pycmd('{self._volume_command}' + this.value); this.blur();\">"
+            f'onchange="{html.escape(self._volume_command.js_call("this.value"))}; this.blur();">'
             "</label>"
         )
 

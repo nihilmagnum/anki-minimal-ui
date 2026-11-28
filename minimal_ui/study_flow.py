@@ -32,7 +32,7 @@ class StudyFlow:
         for bar in self._BARS_WITH_BACK_TO_DECKS:
             self._web_assets.attach(bar, "study_flow.css")
         self._back_to_decks_command = self._web_commands.register(
-            "back_to_decks", screen=self._BARS_WITH_BACK_TO_DECKS, handler=lambda _: self._back_to_decks()
+            "back_to_decks", screens=self._BARS_WITH_BACK_TO_DECKS, handler=lambda _: self._back_to_decks()
         )
         gui_hooks.webview_will_set_content.append(self._add_back_to_decks_button)
         gui_hooks.webview_did_receive_js_message.append(self._open_deck)
@@ -43,7 +43,7 @@ class StudyFlow:
     def _add_back_to_decks_button(self, web_content: WebContent, context: object | None) -> None:
         if isinstance(context, self._BARS_WITH_BACK_TO_DECKS):
             web_content.body += (
-                f"<button id=back-to-decks class=mui-button onclick=\"pycmd('{self._back_to_decks_command}');\">"
+                f'<button id=back-to-decks class=mui-button onclick="{html.escape(self._back_to_decks_command.js_call())}">'
                 '<span class="mui-icon mui-chevron-left"></span>'
                 f"{html.escape(tr.actions_decks())}</button>"
             )

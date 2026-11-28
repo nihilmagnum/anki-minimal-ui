@@ -17,13 +17,11 @@ class CardBackground:
 
     def install(self) -> None:
         background_command = self._web_commands.register(
-            "card_background", screen=Reviewer, handler=self._paint_bottom_bar
+            "card_background", screens=(Reviewer,), handler=self._paint_bottom_bar
         )
         # Перед каждой карточкой Anki очищает onShownHook, поэтому подписка живёт в HTML самой карточки
-        self._report_script = (
-            "<script>onShownHook.push(() => pycmd("
-            f"'{background_command}' + getComputedStyle(document.body).backgroundColor));</script>"
-        )
+        report = background_command.js_call("getComputedStyle(document.body).backgroundColor")
+        self._report_script = f"<script>onShownHook.push(() => {report});</script>"
         gui_hooks.card_will_show.append(self._append_report)
 
     def _append_report(self, text: str, card: Card, kind: str) -> str:

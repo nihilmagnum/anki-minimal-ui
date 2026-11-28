@@ -25,7 +25,7 @@ class Heatmap:
     def install(self) -> None:
         self._web_assets.attach(DeckBrowser, "heatmap.css", "heatmap.js")
         self._browse_day_command = self._web_commands.register(
-            "browse_day", screen=DeckBrowser, handler=self._browse_day
+            "browse_day", screens=(DeckBrowser,), handler=self._browse_day
         )
         gui_hooks.deck_browser_will_render_content.append(self._append)
 
@@ -51,7 +51,7 @@ class Heatmap:
         return json.dumps(
             {
                 "language": anki.lang.current_lang,
-                "browseCommand": self._browse_day_command,
+                "browseCommand": self._browse_day_command.prefix,
                 "today": activity.today.isoformat(),
                 "streak": activity.streak(),
                 "reviews": {day.isoformat(): count for day, count in activity.reviews_by_day.items()},

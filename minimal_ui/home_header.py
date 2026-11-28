@@ -37,7 +37,7 @@ class HomeHeader:
     def install(self) -> None:
         self._web_assets.attach(DeckBrowser, "home_header.css")
         self._action_command = self._web_commands.register(
-            "home_action", screen=DeckBrowser, handler=self._run_action
+            "home_action", screens=(DeckBrowser,), handler=self._run_action
         )
         gui_hooks.deck_browser_will_render_content.append(self._append)
         gui_hooks.deck_browser_did_render.append(self._request_sync_status)
@@ -101,5 +101,5 @@ class HomeHeader:
         return (
             f'<button type="button" id="home-{action}" class="{css_class}" '
             f'title="{html.escape(tr.actions_shortcut_key(val=shortcut))}" '
-            f"onclick=\"pycmd('{self._action_command}{action}');\">{html.escape(label)}</button>"
+            f'onclick="{html.escape(self._action_command.js_call(json.dumps(action)))}">{html.escape(label)}</button>'
         )
