@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --locked
+      - run: uv run mypy
+      - run: uv run pytest
+
+  release:
+    needs: check
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      # manifest.json нужен для установки из файла. package совпадает с id на AnkiWeb,
+      # чтобы файл заменял установленную оттуда копию, а не вставал рядом с ней
+      - run: >
+          git archive --format=zip
+          --add-virtual-file='manifest.json:{"package": "1123885638", "name": "Minimal UI"}'
+          -o "minimal-ui-$GITHUB_REF_NAME.ankiaddon"
+          HEAD:minimal_ui
+      - run: gh release create "$GITHUB_REF_NAME" "minimal-ui-$GITHUB_REF_NAME.ankiaddon" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
