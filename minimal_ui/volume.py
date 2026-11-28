@@ -73,4 +73,4 @@ class VolumeControl:
     def _apply(volume: int) -> None:
         for player in av_player.players:
             if isinstance(player, MpvManager):
-                player.set_property("volume", volume)  # type: ignore[no-untyped-call]
+                player.set_property("volume", volume)

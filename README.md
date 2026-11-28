@@ -30,7 +30,7 @@ Requires Anki 26.09 or newer.
 ```bash
 uv sync
 uv run pytest
-uv run mypy
+uv run pyright
 ```
 
 To try your changes in Anki, link the add-on folder into Anki's add-ons folder (**Tools → Add-ons → View Files** shows where it is) and restart Anki:

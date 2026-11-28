@@ -12,6 +12,7 @@ from aqt.operations.scheduling import empty_filtered_deck, rebuild_filtered_deck
 from aqt.qt import QAction, QMenu, qconnect
 from aqt.utils import tr
 
+from .collection import open_collection
 from .web_assets import WebAssets
 
 
@@ -58,7 +59,7 @@ class DeckOptionsMenu:
     def _extend(self, menu: QMenu, deck_id: int) -> None:
         deck = DeckId(deck_id)
         menu.addSeparator()
-        if self._mw.col.decks.is_filtered(deck):
+        if open_collection(self._mw).decks.is_filtered(deck):
             self._add_action(
                 menu, tr.actions_rebuild(), lambda: rebuild_filtered_deck(parent=self._mw, deck_id=deck).run_in_background()
             )

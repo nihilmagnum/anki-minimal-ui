@@ -11,6 +11,7 @@ from aqt.reviewer import ReviewerBottomBar
 from aqt.utils import tooltip, tr
 from aqt.webview import WebContent
 
+from .collection import open_collection
 from .web_assets import WebAssets
 from .web_commands import WebCommands
 
@@ -38,7 +39,7 @@ class StudyFlow:
         gui_hooks.webview_did_receive_js_message.append(self._open_deck)
         # Хука, чтобы не показывать обзор после повторения, у Anki нет. moveToState находит
         # обработчик состояния по имени атрибута, поэтому обработчик подменяется на экземпляре.
-        self._mw._overviewState = self._enter_overview  # type: ignore[method-assign, assignment]
+        self._mw._overviewState = self._enter_overview  # pyright: ignore[reportAttributeAccessIssue]
 
     def _add_back_to_decks_button(self, web_content: WebContent, context: object | None) -> None:
         if isinstance(context, self._BARS_WITH_BACK_TO_DECKS):
@@ -61,7 +62,7 @@ class StudyFlow:
         self._mw.moveToState("deckBrowser")
 
     def _study_current_deck(self) -> None:
-        self._mw.col.startTimebox()
+        open_collection(self._mw).startTimebox()
         self._mw.moveToState("review")
         if self._mw.state != "review":
             tooltip(tr.studying_no_cards_are_due_yet())

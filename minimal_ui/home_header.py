@@ -10,6 +10,7 @@ from aqt.sync import get_sync_status
 from aqt.utils import tr
 
 from .activity import DueCounts, StudyLog, TodayStudy
+from .collection import open_collection
 from .web_assets import WebAssets
 from .web_commands import WebCommands
 
@@ -59,7 +60,7 @@ class HomeHeader:
         self._actions[action]()
 
     def _html(self, today: TodayStudy) -> str:
-        studied = self._mw.col.format_timespan(today.studied.total_seconds())
+        studied = open_collection(self._mw).format_timespan(today.studied.total_seconds())
         return (
             '<header class="home-header">'
             '<div class="home-today">'

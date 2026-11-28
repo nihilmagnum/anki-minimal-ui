@@ -4,6 +4,7 @@ from aqt.main import AnkiQt, MainWindowState
 from aqt.reviewer import Reviewer, ReviewerBottomBar
 from aqt.webview import WebContent
 
+from .collection import open_collection
 from .web_assets import WebAssets
 
 
@@ -36,7 +37,7 @@ class SessionProgress:
 
     def _show(self, card: Card) -> None:
         # в остаток входит и показанная сейчас карточка, поэтому сумма не бывает нулевой
-        remaining = sum(self._mw.col.sched.counts())
+        remaining = sum(open_collection(self._mw).sched.counts())
         progress = self._answered / (self._answered + remaining)
         self._mw.bottomWeb.eval(
             f"document.getElementById('session-progress')?.style.setProperty('--progress', '{progress:.4f}');"

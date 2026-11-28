@@ -2,6 +2,7 @@ from aqt import mw
 
 from .activity import StudyLog
 from .card_background import CardBackground
+from .collection import open_collection
 from .deck_list import DeckList, DeckOptionsMenu
 from .heatmap import Heatmap
 from .home_header import HomeHeader
@@ -15,7 +16,7 @@ from .web_commands import WebCommands
 
 web_assets = WebAssets(mw, addon_module=__name__)
 web_commands = WebCommands()
-study_log = StudyLog(lambda: mw.col)
+study_log = StudyLog(lambda: open_collection(mw))
 
 web_assets.install()
 web_commands.install()
