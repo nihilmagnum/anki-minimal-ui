@@ -1,0 +1,20 @@
+#back-to-decks {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-50%);
+  padding-left: 10px;
+  color: var(--fg-subtle);
+}
+
+#back-to-decks:hover {
+  color: var(--fg);
+}
+
+#back-to-decks .mui-icon {
+  width: 14px;
+  height: 14px;
+}

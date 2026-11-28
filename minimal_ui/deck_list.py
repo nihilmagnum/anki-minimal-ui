@@ -1,5 +1,6 @@
 import html
 import json
+from collections.abc import Callable
 
 from anki.decks import DeckId
 from aqt import gui_hooks
@@ -8,14 +9,20 @@ from aqt.deckbrowser import DeckBrowser, DeckBrowserContent
 from aqt.main import AnkiQt
 from aqt.operations.deck import set_current_deck
 from aqt.operations.scheduling import empty_filtered_deck, rebuild_filtered_deck
-from aqt.qt import QMenu, qconnect
+from aqt.qt import QAction, QMenu, qconnect
 from aqt.utils import tr
+
+from .web_assets import WebAssets
 
 
 class DeckList:
     """Список колод: заголовок с действиями и подсказки к строкам."""
 
+    def __init__(self, *, web_assets: WebAssets) -> None:
+        self._web_assets = web_assets
+
     def install(self) -> None:
+        self._web_assets.attach(DeckBrowser, "deck_list.css", "deck_list.js")
         gui_hooks.deck_browser_will_render_content.append(self._decorate)
 
     def _decorate(self, deck_browser: DeckBrowser, content: DeckBrowserContent) -> None:
@@ -52,13 +59,20 @@ class DeckOptionsMenu:
         deck = DeckId(deck_id)
         menu.addSeparator()
         if self._mw.col.decks.is_filtered(deck):
-            rebuild = menu.addAction(tr.actions_rebuild())
-            qconnect(rebuild.triggered, lambda: rebuild_filtered_deck(parent=self._mw, deck_id=deck).run_in_background())
-            empty = menu.addAction(tr.studying_empty())
-            qconnect(empty.triggered, lambda: empty_filtered_deck(parent=self._mw, deck_id=deck).run_in_background())
+            self._add_action(
+                menu, tr.actions_rebuild(), lambda: rebuild_filtered_deck(parent=self._mw, deck_id=deck).run_in_background()
+            )
+            self._add_action(
+                menu, tr.studying_empty(), lambda: empty_filtered_deck(parent=self._mw, deck_id=deck).run_in_background()
+            )
         else:
-            custom_study = menu.addAction(tr.actions_custom_study())
-            qconnect(custom_study.triggered, lambda: self._open_custom_study(deck))
+            self._add_action(menu, tr.actions_custom_study(), lambda: self._open_custom_study(deck))
+
+    @staticmethod
+    def _add_action(menu: QMenu, label: str, trigger: Callable[[], None]) -> None:
+        action = QAction(label, menu)
+        qconnect(action.triggered, trigger)
+        menu.addAction(action)
 
     def _open_custom_study(self, deck: DeckId) -> None:
         # Custom Study работает с текущей колодой, поэтому сначала колода выбирается

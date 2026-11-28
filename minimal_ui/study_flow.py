@@ -11,46 +11,54 @@ from aqt.reviewer import ReviewerBottomBar
 from aqt.utils import tooltip, tr
 from aqt.webview import WebContent
 
+from .web_assets import WebAssets
+from .web_commands import WebCommands
+
 
 class StudyFlow:
     """Переходы между списком колод и повторением в обход обзора колоды."""
 
+    # Команду шлёт сам список колод Anki при щелчке на колоду, поэтому она перехватывается прямо в хуке
     _OPEN_DECK_COMMAND = "open:"
-    _BACK_TO_DECKS_COMMAND = "minimal_ui:back_to_decks"
     _BARS_WITH_BACK_TO_DECKS = (ReviewerBottomBar, OverviewBottomBar)
 
-    def __init__(self, mw: AnkiQt) -> None:
+    def __init__(self, mw: AnkiQt, *, web_assets: WebAssets, web_commands: WebCommands) -> None:
         self._mw = mw
+        self._web_assets = web_assets
+        self._web_commands = web_commands
         self._show_overview = mw._overviewState
 
     def install(self) -> None:
+        for bar in self._BARS_WITH_BACK_TO_DECKS:
+            self._web_assets.attach(bar, "study_flow.css")
+        self._back_to_decks_command = self._web_commands.register(
+            "back_to_decks", screen=self._BARS_WITH_BACK_TO_DECKS, handler=lambda _: self._back_to_decks()
+        )
         gui_hooks.webview_will_set_content.append(self._add_back_to_decks_button)
-        gui_hooks.webview_did_receive_js_message.append(self._on_js_message)
+        gui_hooks.webview_did_receive_js_message.append(self._open_deck)
         # Хука, чтобы не показывать обзор после повторения, у Anki нет. moveToState находит
         # обработчик состояния по имени атрибута, поэтому обработчик подменяется на экземпляре.
-        self._mw._overviewState = self._enter_overview
+        self._mw._overviewState = self._enter_overview  # type: ignore[method-assign, assignment]
 
     def _add_back_to_decks_button(self, web_content: WebContent, context: object | None) -> None:
         if isinstance(context, self._BARS_WITH_BACK_TO_DECKS):
             web_content.body += (
-                f"<button id=back-to-decks class=mui-button onclick=\"pycmd('{self._BACK_TO_DECKS_COMMAND}');\">"
+                f"<button id=back-to-decks class=mui-button onclick=\"pycmd('{self._back_to_decks_command}');\">"
                 '<span class="mui-icon mui-chevron-left"></span>'
                 f"{html.escape(tr.actions_decks())}</button>"
             )
 
-    def _on_js_message(
-        self, handled: tuple[bool, Any], message: str, context: object | None
-    ) -> tuple[bool, Any]:
-        if isinstance(context, DeckBrowser) and message.startswith(self._OPEN_DECK_COMMAND):
-            deck_id = DeckId(int(message.removeprefix(self._OPEN_DECK_COMMAND)))
-            set_current_deck(parent=self._mw, deck_id=deck_id).success(
-                lambda _: self._study_current_deck()
-            ).run_in_background(initiator=context)
-            return True, None
-        if isinstance(context, self._BARS_WITH_BACK_TO_DECKS) and message == self._BACK_TO_DECKS_COMMAND:
-            self._mw.moveToState("deckBrowser")
-            return True, None
-        return handled
+    def _open_deck(self, handled: tuple[bool, Any], message: str, context: object | None) -> tuple[bool, Any]:
+        if not isinstance(context, DeckBrowser) or not message.startswith(self._OPEN_DECK_COMMAND):
+            return handled
+        deck_id = DeckId(int(message.removeprefix(self._OPEN_DECK_COMMAND)))
+        set_current_deck(parent=self._mw, deck_id=deck_id).success(
+            lambda _: self._study_current_deck()
+        ).run_in_background(initiator=context)
+        return True, None
+
+    def _back_to_decks(self) -> None:
+        self._mw.moveToState("deckBrowser")
 
     def _study_current_deck(self) -> None:
         self._mw.col.startTimebox()

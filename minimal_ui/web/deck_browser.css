@@ -39,19 +39,6 @@ table > tbody {
   width: 100%;
 }
 
-.decks-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 12px 14px;
-}
-
-.decks-actions {
-  display: flex;
-  gap: 8px;
-}
-
 tr.top-level-drag-row td {
   height: 2px;
   padding: 0;
@@ -98,36 +85,6 @@ a.deck:hover {
 
 tr.deck:not(:has(.new-count, .learn-count, .review-count)) a.deck {
   color: var(--fg-subtle);
-}
-
-.collapse {
-  width: 1.4em;
-  text-indent: 0;
-  color: var(--fg-faint);
-}
-
-a.collapse {
-  position: relative;
-  color: transparent;
-}
-
-a.collapse::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto 0.4em auto 0;
-  width: 12px;
-  height: 12px;
-  background: var(--fg-subtle);
-  mask: var(--mui-icon-chevron-right) center / contain no-repeat;
-}
-
-a.collapse:hover::before {
-  background: var(--fg);
-}
-
-a.collapse.expanded::before {
-  transform: rotate(90deg);
 }
 
 .current td .gears {

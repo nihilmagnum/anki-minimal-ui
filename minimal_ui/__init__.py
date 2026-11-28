@@ -1,26 +1,31 @@
 from aqt import mw
 
-from .activity import ActivityRepository
+from .activity import StudyLog
 from .card_background import CardBackground
 from .deck_list import DeckList, DeckOptionsMenu
 from .heatmap import Heatmap
 from .home_header import HomeHeader
 from .session_progress import SessionProgress
 from .study_flow import StudyFlow
+from .theme import Theme
+from .toolbar import HiddenToolbar
 from .volume import VolumeControl
 from .web_assets import WebAssets
+from .web_commands import WebCommands
 
-WebAssets(mw, addon_module=__name__).install()
-StudyFlow(mw).install()
-CardBackground(mw).install()
-VolumeControl(mw, addon_module=__name__).install()
-DeckList().install()
+web_assets = WebAssets(mw, addon_module=__name__)
+web_commands = WebCommands()
+study_log = StudyLog(lambda: mw.col)
+
+web_assets.install()
+web_commands.install()
+Theme(web_assets).install()
+HiddenToolbar(mw).install()
+StudyFlow(mw, web_assets=web_assets, web_commands=web_commands).install()
+CardBackground(mw, web_commands=web_commands).install()
+VolumeControl(mw, addon_module=__name__, web_assets=web_assets, web_commands=web_commands).install()
+DeckList(web_assets=web_assets).install()
 DeckOptionsMenu(mw).install()
-SessionProgress(mw).install()
-activity_repository = ActivityRepository(mw)
-Heatmap(mw, activity_repository=activity_repository).install()
-HomeHeader(mw, activity_repository=activity_repository).install()
-
-# show() и hide() верхней панели в Anki переключают только её CSS-классы,
-# поэтому скрытый средствами Qt виджет остаётся скрытым
-mw.toolbarWeb.setVisible(False)
+SessionProgress(mw, web_assets=web_assets).install()
+Heatmap(mw, web_assets=web_assets, web_commands=web_commands, study_log=study_log).install()
+HomeHeader(mw, web_assets=web_assets, web_commands=web_commands, study_log=study_log).install()

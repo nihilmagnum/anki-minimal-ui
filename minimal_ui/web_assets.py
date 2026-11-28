@@ -1,56 +1,43 @@
 import json
-from collections.abc import Mapping, Sequence
+from collections import defaultdict
 
 from aqt import gui_hooks
-from aqt.deckbrowser import DeckBrowser, DeckBrowserBottomBar
 from aqt.main import AnkiQt
-from aqt.overview import Overview, OverviewBottomBar
-from aqt.reviewer import ReviewerBottomBar
 from aqt.webview import AnkiWebView, AnkiWebViewKind, WebContent
 
 
 class WebAssets:
     """Стили и скрипты аддона для экранов Anki."""
 
-    _FILES_BY_SCREEN: Mapping[type, Sequence[str]] = {
-        DeckBrowser: (
-            "theme.css",
-            "deck_browser.css",
-            "deck_list.js",
-            "home_header.css",
-            "heatmap.css",
-            "heatmap.js",
-        ),
-        DeckBrowserBottomBar: ("deck_browser_bottom.css",),
-        Overview: ("theme.css",),
-        OverviewBottomBar: ("theme.css",),
-        ReviewerBottomBar: ("theme.css", "reviewer_bottom.css"),
-    }
-    # Страницы Svelte собираются без webview_will_set_content, им стили добавляются после загрузки
-    _STYLESHEETS_BY_PAGE: Mapping[AnkiWebViewKind, Sequence[str]] = {
-        AnkiWebViewKind.DECK_STATS: ("theme.css", "stats.css"),
-    }
-
     def __init__(self, mw: AnkiQt, addon_module: str) -> None:
         self._addon_manager = mw.addonManager
         self._addon_package = mw.addonManager.addon_from_module(addon_module)
+        self._files_by_screen: defaultdict[type, list[str]] = defaultdict(list)
+        self._stylesheets_by_page: defaultdict[AnkiWebViewKind, list[str]] = defaultdict(list)
 
     def install(self) -> None:
         self._addon_manager.setWebExports(self._addon_package, r"web/.+\.(css|js)")
-        gui_hooks.webview_will_set_content.append(self._attach)
-        gui_hooks.webview_did_inject_style_into_page.append(self._attach_to_page)
+        gui_hooks.webview_will_set_content.append(self._attach_to_content)
+        gui_hooks.webview_did_inject_style_into_page.append(self._attach_to_loaded_page)
 
-    def _attach(self, web_content: WebContent, context: object | None) -> None:
-        for file_name in self._FILES_BY_SCREEN.get(type(context), ()):
+    def attach(self, screen: type, *file_names: str) -> None:
+        self._files_by_screen[screen].extend(file_names)
+
+    def attach_to_page(self, page: AnkiWebViewKind, *stylesheets: str) -> None:
+        """Подключает стили к странице Svelte: такие страницы собираются без webview_will_set_content."""
+        self._stylesheets_by_page[page].extend(stylesheets)
+
+    def _attach_to_content(self, web_content: WebContent, context: object | None) -> None:
+        for file_name in self._files_by_screen.get(type(context), ()):
             if file_name.endswith(".js"):
                 web_content.js.append(self._url(file_name))
             else:
                 web_content.css.append(self._url(file_name))
 
-    def _attach_to_page(self, webview: AnkiWebView) -> None:
+    def _attach_to_loaded_page(self, webview: AnkiWebView) -> None:
         links = "".join(
             f'<link rel="stylesheet" href="{self._url(file_name)}">'
-            for file_name in self._STYLESHEETS_BY_PAGE.get(webview.kind, ())
+            for file_name in self._stylesheets_by_page.get(webview.kind, ())
         )
         if links:
             webview.eval(f"document.head.insertAdjacentHTML('beforeend', {json.dumps(links)});")

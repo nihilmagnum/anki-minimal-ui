@@ -1,7 +1,6 @@
 import html
 import json
 from collections.abc import Callable, Mapping
-from typing import Any
 
 from anki.sync import SyncStatus
 from aqt import gui_hooks
@@ -10,21 +9,24 @@ from aqt.main import AnkiQt
 from aqt.sync import get_sync_status
 from aqt.utils import tr
 
-from .activity import ActivityRepository, DueCounts, TodayStudy
+from .activity import DueCounts, StudyLog, TodayStudy
+from .web_assets import WebAssets
+from .web_commands import WebCommands
 
 
 class HomeHeader:
     """Шапка главного экрана: итоги дня и основные действия Anki."""
 
-    _ACTION_COMMAND = "minimal_ui:home_action:"
     _SYNC_STATE_BY_STATUS: Mapping[int, str] = {
         SyncStatus.NORMAL_SYNC: "changes",
         SyncStatus.FULL_SYNC: "full",
     }
 
-    def __init__(self, mw: AnkiQt, activity_repository: ActivityRepository) -> None:
+    def __init__(self, mw: AnkiQt, *, web_assets: WebAssets, web_commands: WebCommands, study_log: StudyLog) -> None:
         self._mw = mw
-        self._activity_repository = activity_repository
+        self._web_assets = web_assets
+        self._web_commands = web_commands
+        self._study_log = study_log
         self._actions: Mapping[str, Callable[[], None]] = {
             "add": mw.onAddCard,
             "browse": mw.onBrowse,
@@ -33,12 +35,15 @@ class HomeHeader:
         }
 
     def install(self) -> None:
+        self._web_assets.attach(DeckBrowser, "home_header.css")
+        self._action_command = self._web_commands.register(
+            "home_action", screen=DeckBrowser, handler=self._run_action
+        )
         gui_hooks.deck_browser_will_render_content.append(self._append)
         gui_hooks.deck_browser_did_render.append(self._request_sync_status)
-        gui_hooks.webview_did_receive_js_message.append(self._on_js_message)
 
     def _append(self, deck_browser: DeckBrowser, content: DeckBrowserContent) -> None:
-        content.stats += self._html(self._activity_repository.today_study())
+        content.stats += self._html(self._study_log.today_study())
 
     def _request_sync_status(self, deck_browser: DeckBrowser) -> None:
         get_sync_status(self._mw, self._show_sync_status)
@@ -50,13 +55,8 @@ class HomeHeader:
             f"document.getElementById('home-sync')?.setAttribute('data-sync', {json.dumps(state)});"
         )
 
-    def _on_js_message(
-        self, handled: tuple[bool, Any], message: str, context: object | None
-    ) -> tuple[bool, Any]:
-        if not isinstance(context, DeckBrowser) or not message.startswith(self._ACTION_COMMAND):
-            return handled
-        self._actions[message.removeprefix(self._ACTION_COMMAND)]()
-        return True, None
+    def _run_action(self, action: str) -> None:
+        self._actions[action]()
 
     def _html(self, today: TodayStudy) -> str:
         studied = self._mw.col.format_timespan(today.studied.total_seconds())
@@ -101,5 +101,5 @@ class HomeHeader:
         return (
             f'<button type="button" id="home-{action}" class="{css_class}" '
             f'title="{html.escape(tr.actions_shortcut_key(val=shortcut))}" '
-            f"onclick=\"pycmd('{self._ACTION_COMMAND}{action}');\">{html.escape(label)}</button>"
+            f"onclick=\"pycmd('{self._action_command}{action}');\">{html.escape(label)}</button>"
         )

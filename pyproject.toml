@@ -1,0 +1,21 @@
+[project]
+name = "minimal-ui"
+version = "0.1.0"
+requires-python = "~=3.13.0"
+
+[dependency-groups]
+dev = [
+    "aqt[qt]==26.9.4",
+    "mypy",
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.mypy]
+strict = true
+files = ["minimal_ui", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

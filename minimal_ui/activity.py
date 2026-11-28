@@ -1,7 +1,8 @@
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from anki.collection import Collection
 from anki.consts import (
     QUEUE_TYPE_DAY_LEARN_RELEARN,
     QUEUE_TYPE_REV,
@@ -10,7 +11,7 @@ from anki.consts import (
     REVLOG_RELRN,
     REVLOG_REV,
 )
-from aqt.main import AnkiQt
+from anki.dbproxy import DBProxy
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -53,18 +54,18 @@ class TodayStudy:
     due: DueCounts
 
 
-class ActivityRepository:
-    """Активность повторений в открытой коллекции."""
+class StudyLog:
+    """Журнал занятий открытой коллекции."""
 
     _STUDY_REVLOG_TYPES = (REVLOG_LRN, REVLOG_REV, REVLOG_RELRN, REVLOG_CRAM)
 
-    def __init__(self, mw: AnkiQt) -> None:
-        self._mw = mw
+    def __init__(self, collection: Callable[[], Collection]) -> None:
+        self._collection = collection
 
     def today(self) -> date:
-        return date.fromtimestamp(self._mw.col.sched.day_cutoff) - timedelta(days=1)
+        return date.fromtimestamp(self._collection().sched.day_cutoff) - timedelta(days=1)
 
-    def current(self) -> Activity:
+    def activity(self) -> Activity:
         today = self.today()
         return Activity(
             today=today,
@@ -73,9 +74,9 @@ class ActivityRepository:
         )
 
     def today_study(self) -> TodayStudy:
-        col = self._mw.col
+        col = self._collection()
         today_start_ms = (col.sched.day_cutoff - 86400) * 1000
-        reviews, studied_ms = col.db.first(
+        [[reviews, studied_ms]] = self._db().all(
             "select count(), coalesce(sum(time), 0) from revlog where id >= ? and type in (?, ?, ?, ?)",
             today_start_ms,
             *self._STUDY_REVLOG_TYPES,
@@ -88,9 +89,8 @@ class ActivityRepository:
         )
 
     def _reviews_by_day(self) -> Mapping[date, int]:
-        col = self._mw.col
-        rollover_seconds = col.get_preferences().scheduling.rollover * 3600
-        rows = col.db.all(
+        rollover_seconds = self._collection().get_preferences().scheduling.rollover * 3600
+        rows = self._db().all(
             "select strftime('%Y-%m-%d', id / 1000 - ?, 'unixepoch', 'localtime') as day, count() "
             "from revlog where type in (?, ?, ?, ?) group by day",
             rollover_seconds,
@@ -99,13 +99,18 @@ class ActivityRepository:
         return {date.fromisoformat(day): count for day, count in rows}
 
     def _forecast_by_day(self, today: date) -> Mapping[date, int]:
-        col = self._mw.col
+        sched_today = self._collection().sched.today
         # у карточки в фильтрованной колоде due хранит её место в колоде, а дату повторения odue
-        rows = col.db.all(
+        rows = self._db().all(
             "select (case when odid then odue else due end) as due_day, count() from cards "
             "where queue in (?, ?) group by due_day having due_day > ?",
             QUEUE_TYPE_REV,
             QUEUE_TYPE_DAY_LEARN_RELEARN,
-            col.sched.today,
+            sched_today,
         )
-        return {today + timedelta(days=due_day - col.sched.today): count for due_day, count in rows}
+        return {today + timedelta(days=due_day - sched_today): count for due_day, count in rows}
+
+    def _db(self) -> DBProxy:
+        db = self._collection().db
+        assert db is not None
+        return db

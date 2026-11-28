@@ -1,0 +1,42 @@
+.decks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 12px 14px;
+}
+
+.decks-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.collapse {
+  width: 1.4em;
+  text-indent: 0;
+  color: var(--fg-faint);
+}
+
+a.collapse {
+  position: relative;
+  color: transparent;
+}
+
+a.collapse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto 0.4em auto 0;
+  width: 12px;
+  height: 12px;
+  background: var(--fg-subtle);
+  mask: var(--mui-icon-chevron-right) center / contain no-repeat;
+}
+
+a.collapse:hover::before {
+  background: var(--fg);
+}
+
+a.collapse.expanded::before {
+  transform: rotate(90deg);
+}

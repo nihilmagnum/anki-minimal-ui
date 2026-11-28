@@ -4,15 +4,19 @@ from aqt.main import AnkiQt, MainWindowState
 from aqt.reviewer import Reviewer, ReviewerBottomBar
 from aqt.webview import WebContent
 
+from .web_assets import WebAssets
+
 
 class SessionProgress:
     """Полоска прогресса текущей сессии повторения."""
 
-    def __init__(self, mw: AnkiQt) -> None:
+    def __init__(self, mw: AnkiQt, *, web_assets: WebAssets) -> None:
         self._mw = mw
+        self._web_assets = web_assets
         self._answered = 0
 
     def install(self) -> None:
+        self._web_assets.attach(ReviewerBottomBar, "session_progress.css")
         gui_hooks.webview_will_set_content.append(self._add_bar)
         # первая карточка показывается раньше, чем срабатывает state_did_change
         gui_hooks.state_will_change.append(self._start_session)
