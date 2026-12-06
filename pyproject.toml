@@ -5,7 +5,7 @@ requires-python = "~=3.13.0"
 
 [dependency-groups]
 dev = [
-    "aqt[qt]==26.9.4",
+    "aqt[qt]==26.9.5",
     "pyright",
     "pytest",
 ]
